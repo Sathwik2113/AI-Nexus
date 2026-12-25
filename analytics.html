@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Nexus – Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="10" stroke="#1B1B1B" stroke-width="1.5"/>
+        <circle cx="11" cy="11" r="5" fill="#1B1B1B"/>
+        <path d="M11 1 L11 5 M11 17 L11 21 M1 11 L5 11 M17 11 L21 11" stroke="#1B1B1B" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="brand-name">AI Nexus</h1>
+      <p class="brand-sub">ML Platform</p>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <span class="sb-label">PLATFORM</span>
+    <a class="nav-item" href="dashboard.html">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="analytics.html">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12 L5 8 L8 10 L11 5 L14 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="7" r="1.5" fill="currentColor"/></svg>
+      Analytics
+    </a>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-status"><span class="status-dot"></span><span>All systems normal</span></div>
+    <p class="sb-ver">AI Nexus v1.0.0</p>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <header class="topbar">
+    <div class="tb-left">
+      <h2>Analytics</h2>
+      <p class="tb-sub">Dataset distribution & model performance overview</p>
+    </div>
+    <div class="tb-right">
+      <div class="live-pill"><span class="live-dot"></span>Live updates</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadAll()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5A4.5 4.5 0 0 1 10.5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 6.5A4.5 4.5 0 0 1 2.5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 1.5L10.5 3 9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" style="padding-bottom:40px">
+    <div class="hero-left">
+      <span class="hero-pill">◈ Platform Analytics</span>
+      <h1 class="hero-title">Performance<br><em>Overview</em></h1>
+      <p class="hero-desc">Visualise dataset distribution, accuracy trends, and compare model performance across all experiments.</p>
+    </div>
+  </section>
+
+  <div class="content">
+
+    <!-- KPI ROW -->
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card">
+        <div class="sc-top"><div class="sc-icon">📦</div><span class="sc-tag">Total</span></div>
+        <div class="sc-val" id="an-ds">0</div>
+        <div class="sc-label">Datasets</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-top"><div class="sc-icon">🧪</div><span class="sc-tag">Runs</span></div>
+        <div class="sc-val" id="an-exp">0</div>
+        <div class="sc-label">Experiments</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:80%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-top"><div class="sc-icon">🏆</div><span class="sc-tag">Peak</span></div>
+        <div class="sc-val" id="an-best">—</div>
+        <div class="sc-label">Best Accuracy</div>
+        <div class="sc-bar"><div class="sc-bar-fill" id="an-best-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head"><h3>Dataset Distribution</h3><span class="tag tag-blue">By Type</span></div>
+        <div class="card-body"><div class="chart-box"><canvas id="dist-chart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Accuracy Timeline</h3><span class="tag tag-teal">All Runs</span></div>
+        <div class="card-body"><div class="chart-box"><canvas id="time-chart"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head"><h3>Model Breakdown</h3><span class="tag tag-amber">Avg vs Best</span></div>
+        <div class="card-body"><div class="chart-box"><canvas id="model-chart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Performance Summary</h3></div>
+        <div class="card-body">
+          <div id="perf-summary">
+            <div class="empty-state"><span class="es-icon">📊</span><p>Train a model to see analytics</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT EXPERIMENTS -->
+    <div class="card">
+      <div class="card-head"><h3>Recent Experiments</h3><span class="tag tag-green">Latest 10</span></div>
+      <div class="card-body">
+        <div class="exp-hdr"><span>Dataset</span><span>Model</span><span>Accuracy</span><span>Time</span><span></span></div>
+        <div class="exp-list" id="an-exp-list">
+          <div class="empty-state"><span class="es-icon">🧪</span><p>No experiments yet</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script>
+const API='http://localhost:8000';
+let dC=null,tC=null,mC=null;
+
+const CHART_COLORS=['rgba(27,27,27,.75)','rgba(80,80,80,.7)','rgba(130,130,130,.65)','rgba(180,180,180,.6)','rgba(210,210,210,.55)'];
+const CHART_BORDERS=['#1B1B1B','#505050','#828282','#b4b4b4','#d2d2d2'];
+const CC={tooltip:{backgroundColor:'#fff',borderColor:'rgba(27,27,27,.12)',borderWidth:1,titleColor:'#1B1B1B',bodyColor:'#555'},legend:{labels:{color:'#555',font:{family:'Inter',size:11},padding:14}}};
+const SC={ticks:{color:'#999',font:{family:'Inter',size:10}},grid:{color:'rgba(27,27,27,.06)'}};
+
+function toast(msg,type='i'){
+  const ic={s:'✓',e:'✕',i:'◈'},cl={s:'#16a34a',e:'#dc2626',i:'#1B1B1B'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span style="font-weight:700;color:${cl[type]}">${ic[type]}</span>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(12px)';el.style.transition='.3s';setTimeout(()=>el.remove(),300)},3500);
+}
+
+async function loadAll(){
+  try{
+    const [dr,er]=await Promise.all([fetch(`${API}/data`),fetch(`${API}/experiments`)]);
+    const datasets=await dr.json(), experiments=await er.json();
+    renderStats(datasets,experiments);
+    renderDist(datasets);
+    renderTime(experiments);
+    renderModel(experiments);
+    renderSummary(experiments);
+    renderExpList(experiments);
+  }catch(e){toast('Cannot connect to server — check backend is running','e');}
+}
+
+function renderStats(datasets,experiments){
+  document.getElementById('an-ds').textContent=datasets.length;
+  document.getElementById('an-exp').textContent=experiments.length;
+  if(experiments.length){
+    const b=experiments.reduce((a,c)=>a.accuracy>c.accuracy?a:c);
+    const pct=(b.accuracy*100).toFixed(1)+'%';
+    document.getElementById('an-best').textContent=pct;
+    document.getElementById('an-best-bar').style.width=pct;
+  }
+}
+
+function renderDist(datasets){
+  if(dC){dC.destroy();dC=null;}
+  const tc={};datasets.forEach(d=>{tc[d.type]=(tc[d.type]||0)+1;});
+  const tl=Object.keys(tc);
+  if(!tl.length)return;
+  dC=new Chart(document.getElementById('dist-chart'),{
+    type:'doughnut',
+    data:{labels:tl,datasets:[{data:tl.map(k=>tc[k]),backgroundColor:CHART_COLORS,borderColor:'#D3E7FF',borderWidth:3,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{...CC,legend:{...CC.legend,position:'right'}},cutout:'62%'}
+  });
+}
+
+function renderTime(experiments){
+  if(tC){tC.destroy();tC=null;}
+  if(!experiments.length)return;
+  const s=[...experiments].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  tC=new Chart(document.getElementById('time-chart'),{
+    type:'line',
+    data:{
+      labels:s.map(e=>new Date(e.created_at).toLocaleDateString('en',{month:'short',day:'numeric'})),
+      datasets:[{label:'Accuracy (%)',data:s.map(e=>+(e.accuracy*100).toFixed(2)),borderColor:'#1B1B1B',backgroundColor:'rgba(27,27,27,.06)',pointBackgroundColor:'#1B1B1B',pointRadius:4,tension:.4,fill:true}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{...CC,legend:{display:false}},scales:{x:SC,y:{...SC,min:0,max:100}}}
+  });
+}
+
+function renderModel(experiments){
+  if(mC){mC.destroy();mC=null;}
+  if(!experiments.length)return;
+  const mm={};experiments.forEach(e=>{if(!mm[e.model])mm[e.model]=[];mm[e.model].push(e.accuracy*100);});
+  const ml=Object.keys(mm);
+  mC=new Chart(document.getElementById('model-chart'),{
+    type:'bar',
+    data:{
+      labels:ml,
+      datasets:[
+        {label:'Avg %',data:ml.map(k=>+((mm[k].reduce((a,b)=>a+b,0)/mm[k].length)).toFixed(2)),backgroundColor:'rgba(27,27,27,.55)',borderColor:'#1B1B1B',borderWidth:1,borderRadius:6},
+        {label:'Best %',data:ml.map(k=>+Math.max(...mm[k]).toFixed(2)),backgroundColor:'rgba(27,27,27,.2)',borderColor:'#888',borderWidth:1,borderRadius:6}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{...CC},scales:{x:SC,y:{...SC,min:0,max:100}}}
+  });
+}
+
+function renderSummary(experiments){
+  const el=document.getElementById('perf-summary');
+  if(!experiments.length)return;
+  const b=experiments.reduce((a,c)=>a.accuracy>c.accuracy?a:c);
+  const avg=experiments.reduce((a,c)=>a+c.accuracy,0)/experiments.length;
+  const models=[...new Set(experiments.map(e=>e.model))];
+  el.innerHTML=`<div class="summary-grid">${[
+    {l:'Best Model',v:b.model,large:false},
+    {l:'Best Accuracy',v:(b.accuracy*100).toFixed(1)+'%',large:true},
+    {l:'Avg Accuracy',v:(avg*100).toFixed(1)+'%',large:true},
+    {l:'Dataset Used',v:b.dataset,large:false},
+    {l:'Unique Models',v:models.length,large:true},
+    {l:'Total Runs',v:experiments.length,large:true},
+  ].map(i=>`<div class="summary-item"><div class="si-label">${i.l}</div><div class="si-val${i.large?' si-big':''}">${i.v}</div></div>`).join('')}</div>`;
+}
+
+function renderExpList(experiments){
+  const el=document.getElementById('an-exp-list');
+  if(!experiments.length)return;
+  const best=experiments.reduce((a,c)=>a.accuracy>c.accuracy?a:c);
+  el.innerHTML=[...experiments].slice(0,10).map(e=>{
+    const iB=e.id===best.id;
+    const dt=new Date(e.created_at);
+    const time=`${dt.toLocaleDateString('en',{month:'short',day:'numeric'})} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+    return `<div class="exp-row${iB?' best':''}"><span class="exp-ds">${e.dataset}</span><span class="exp-m">${e.model}</span><span class="exp-acc">${(e.accuracy*100).toFixed(1)}%</span><span class="exp-t">${time}</span><span>${iB?'🏆':''}</span></div>`;
+  }).join('');
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  loadAll();
+  setInterval(loadAll,15000);
+});
+</script>
+</body>
+</html>
